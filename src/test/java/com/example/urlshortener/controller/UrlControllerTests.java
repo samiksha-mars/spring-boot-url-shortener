@@ -66,6 +66,26 @@ class UrlControllerTests {
     }
 
     @Test
+    void schemeIsRecognisedRegardlessOfCase() throws Exception {
+        String code = shorten("HTTP://Example.com/page");
+
+        mockMvc.perform(get("/api/urls/{code}", code))
+                .andExpect(jsonPath("$.originalUrl").value("HTTP://Example.com/page"));
+    }
+
+    @Test
+    void invalidUrlsAreRejected() throws Exception {
+        for (String url : new String[] {"not a url", "ftp://example.com/file", "https://", "javascript:alert(1)"}) {
+            mockMvc.perform(post("/api/urls")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"originalUrl\": \"" + url + "\"}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.title").value("Invalid URL"));
+        }
+        assertThat(repository.count()).isZero();
+    }
+
+    @Test
     void redirectSendsFoundAndCountsVisits() throws Exception {
         String code = shorten("https://example.com/docs");
 

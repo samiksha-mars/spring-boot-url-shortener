@@ -96,7 +96,9 @@ class UrlControllerTests {
                         .content("""
                                 {"originalUrl": "  "}
                                 """))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Request validation failed"))
+                .andExpect(jsonPath("$.errors.originalUrl").value("originalUrl must not be blank"));
         assertThat(repository.count()).isZero();
     }
 }

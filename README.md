@@ -9,6 +9,7 @@ A small URL shortener REST API built with Spring Boot. It turns long URLs into s
 - Resolve / redirect a short code (`GET /{shortCode}`)
 - View stats for a short code (`GET /api/urls/{shortCode}`)
 - Auto-normalizes URLs missing a scheme (prepends `https://`)
+- Rejects anything that is not a valid `http`/`https` URL with a host
 - In-memory H2 database with the H2 console enabled
 - Bean Validation on input
 
@@ -25,7 +26,9 @@ A small URL shortener REST API built with Spring Boot. It turns long URLs into s
 ```
 
 The app starts on http://localhost:8080. H2 console: http://localhost:8080/h2-console
-(JDBC URL `jdbc:h2:mem:urlshortener`, user `sa`, empty password).
+(user `sa`, empty password). The database name is generated on each start, so copy the
+JDBC URL from the startup log line `H2 console available at '/h2-console'. Database
+available at 'jdbc:h2:mem:...'`.
 
 ## API
 
@@ -55,3 +58,11 @@ Response:
   "visitCount": 0
 }
 ```
+
+### Errors
+
+Errors are returned as RFC 7807 `ProblemDetail` JSON:
+
+- `400` for a blank or over-long `originalUrl` (with an `errors` object naming the field),
+  or for a URL that is not a valid `http`/`https` link
+- `404` for an unknown short code, on both `/{shortCode}` and `/api/urls/{shortCode}`

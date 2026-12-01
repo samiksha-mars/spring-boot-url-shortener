@@ -86,6 +86,21 @@ class UrlControllerTests {
     }
 
     @Test
+    void urlThatOutgrowsTheLengthLimitOncePrefixedIsRejected() throws Exception {
+        String host = "example.com/";
+        // 2040 chars + "https://" = 2048: still fits.
+        shorten(host + "a".repeat(2040 - host.length()));
+
+        // 2048 chars passes @Size but becomes 2056 once "https://" is prepended.
+        mockMvc.perform(post("/api/urls")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"originalUrl\": \"" + host + "a".repeat(2048 - host.length()) + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.title").value("Invalid URL"));
+        assertThat(repository.count()).isEqualTo(1);
+    }
+
+    @Test
     void redirectSendsFoundAndCountsVisits() throws Exception {
         String code = shorten("https://example.com/docs");
 

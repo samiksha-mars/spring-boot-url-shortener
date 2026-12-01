@@ -64,5 +64,6 @@ Response:
 Errors are returned as RFC 7807 `ProblemDetail` JSON:
 
 - `400` for a blank or over-long `originalUrl` (with an `errors` object naming the field),
-  or for a URL that is not a valid `http`/`https` link
+  or for a URL that is not a valid `http`/`https` link (including one that exceeds 2048
+  characters once `https://` is prepended)
 - `404` for an unknown short code, on both `/{shortCode}` and `/api/urls/{shortCode}`

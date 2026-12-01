@@ -20,6 +20,8 @@ public class UrlService {
     private static final String ALPHABET =
             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     private static final int CODE_LENGTH = 6;
+    /** Matches the {@code originalUrl} column length. */
+    private static final int MAX_URL_LENGTH = 2048;
     private static final Pattern HAS_SCHEME = Pattern.compile("[a-zA-Z][a-zA-Z0-9+.-]*://");
 
     private final SecureRandom random = new SecureRandom();
@@ -87,6 +89,10 @@ public class UrlService {
         boolean http = "http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme);
         if (!http || uri.getHost() == null) {
             throw new InvalidUrlException(trimmed);
+        }
+        if (candidate.length() > MAX_URL_LENGTH) {
+            throw new InvalidUrlException(trimmed,
+                    "is longer than " + MAX_URL_LENGTH + " characters once https:// is prepended");
         }
         return candidate;
     }
